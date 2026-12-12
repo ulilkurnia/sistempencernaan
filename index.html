@@ -73,6 +73,9 @@ main{flex-direction:row;align-items:flex-start;font-size:15px}
 .side #steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em}
 .side #steps button{text-align:center;font-size:.8em;line-height:1.2;min-height:36px;padding:.25em .15em;overflow-wrap:break-word}
 @media(max-width:1000px),(max-height:600px){.side #steps button{font-size:12.5px}}
+/* tombol kontrol: merah muda tua, beda dari tombol tahap */
+.side #prev,.side #play,.side #next,.side #spd,.side #zm{background:#a3246b;border-color:#ff8ecb;color:#fff}
+.side #zm[aria-pressed=true]{background:#ff8ecb;border-color:#ff8ecb;color:#3d0a26}
 </style></head><body><main>
 <div class="stage"><canvas id="gl"></canvas><canvas id="ov" aria-label="Animasi perjalanan makanan. Klik organ pada gambar."></canvas></div>
 <div class="side">
