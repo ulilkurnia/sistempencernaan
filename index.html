@@ -1,7 +1,7 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Perjalanan Makanan: Sistem Pencernaan</title>
-<meta name="claude:search" content="Animasi belajar sistem pencernaan manusia berbasis WebGL di atas ilustrasi anatomi. Menampilkan mengunyah, menelan, gerak peristaltik, lambung, usus, hingga pembuangan, lengkap dengan penjelasan tiap tahap.">
+<meta name="claude:search" content="Animasi belajar sistem pencernaan manusia berbasis WebGL di atas ilustrasi anatomi. Menampilkan mengunyah, menelan, gerak peristaltik, lambung, usus, hingga pembuangan, plus tab Gangguan pencernaan (GERD, maag, diare, usus buntu, dan lainnya) dan teka-teki latihan.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--panel:#fff6f2;--ink:#33170f;--mut:#80594d;--line:#f0d3c8;--ac:#b73a28;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -24,7 +24,7 @@ button.ok{background:#2e8b45;border-color:#2e8b45;color:#fff}button.no{backgroun
 .box{background:var(--panel);border:1px solid var(--line);border-radius:.8em;padding:.7em .9em;flex:1;min-height:0;overflow:auto}
 .box p{margin:.5em 0}.box ol{margin:.5em 0;padding-left:1.3em}
 progress{width:100%;height:.45em;accent-color:var(--ac);flex:none}
-#proses{display:contents}[hidden]{display:none!important}
+#proses,#dis{display:contents}[hidden]{display:none!important}
 @media(min-aspect-ratio:1/1){
 html,body{height:100%;overflow:hidden}body{display:flex;align-items:center;justify-content:center}
 main{--u:min(1vw,1.7778vh);--u:min(1vw,1.7778dvh);width:calc(var(--u)*100);height:calc(var(--u)*56.25);padding:0;gap:0;flex-direction:row;flex:none;font-size:calc(var(--u)*1.05)}
@@ -52,8 +52,8 @@ h1{text-align-last:justify}
 .side .box{background:#fff;color:#12213f;border:1px solid #fff;border-left:.35em solid #00c2d1}
 .side .box h2{color:#0a2e6e}
 /* tab Proses dan Latihan: warna berbeda dari tombol tahap */
-.side #tp,.side #tl{background:#3b2a78;border-color:#a78bfa;color:#fff;border-radius:999px}
-.side #tp[aria-pressed=true],.side #tl[aria-pressed=true]{background:#2ee6a6;border-color:#2ee6a6;color:#062b20}
+.side #tp,.side #tl,.side #tg{background:#3b2a78;border-color:#a78bfa;color:#fff;border-radius:999px}
+.side #tp[aria-pressed=true],.side #tl[aria-pressed=true],.side #tg[aria-pressed=true]{background:#2ee6a6;border-color:#2ee6a6;color:#062b20}
 #steps button{padding:.3em .5em}
 /* HP dan tablet: huruf tetap besar, gambar menempel di atas, halaman bisa digulir */
 @media(max-width:1000px),(max-height:600px){
@@ -76,11 +76,19 @@ main{flex-direction:row;align-items:flex-start;font-size:15px}
 /* tombol kontrol: merah muda tua, beda dari tombol tahap */
 .side #prev,.side #play,.side #next,.side #spd,.side #zm{background:#a3246b;border-color:#ff8ecb;color:#fff}
 .side #zm[aria-pressed=true]{background:#ff8ecb;border-color:#ff8ecb;color:#3d0a26}
+/* tab Gangguan */
+.side #dsel{gap:.3em}.side #dsel button{text-align:center;font-size:.8em;line-height:1.2;min-height:36px;padding:.25em .15em;background:#7a1f3d;border-color:#ff8fa8}
+.side #dsel button[aria-pressed=true]{background:#ff5a5f;border-color:#fff;color:#fff}
+.side #dsw{background:#a3246b;border-color:#ff8ecb;color:#fff}.side #dsw[aria-pressed=true]{background:#2ee6a6;border-color:#2ee6a6;color:#062b20}
+.chip{display:inline-block;padding:0 .55em;border-radius:999px;color:#fff;font-weight:800;font-size:.85em;margin-right:.3em}
+.chip.r{background:#b3261e}.chip.o{background:#b85c00}.chip.g{background:#1b7a3a}.chip.b{background:#0b5cad}
+.warn{border-top:1px dashed #b3261e;padding-top:.5em;color:#7a1511}
+@media(max-width:1000px),(max-height:600px){.side #dsel button{font-size:12.5px}}
 </style></head><body><main>
 <div class="stage"><canvas id="gl"></canvas><canvas id="ov" aria-label="Animasi perjalanan makanan. Klik organ pada gambar."></canvas></div>
 <div class="side">
 <h1>Perjalanan Makanan</h1>
-<div class="grid two"><button id="tp" aria-pressed="true">Proses</button><button id="tl" aria-pressed="false">Latihan teka-teki</button></div>
+<div class="grid three"><button id="tp" aria-pressed="true">Proses</button><button id="tg" aria-pressed="false">Gangguan</button><button id="tl" aria-pressed="false">Teka-teki</button></div>
 <div id="proses">
 <div class="grid two" id="steps"></div>
 <div class="grid three"><button id="prev">Mundur</button><button id="play">Jeda</button><button id="next">Maju</button></div>
@@ -88,6 +96,7 @@ main{flex-direction:row;align-items:flex-start;font-size:15px}
 <progress id="pg" max="1" value="0" aria-label="Kemajuan tahap"></progress>
 <div class="box" id="info" aria-live="polite"></div>
 </div>
+<div id="dis" hidden><div class="grid three" id="dsel"></div><button id="dsw" aria-pressed="false">Bandingkan dengan organ sehat</button><div class="box" id="dinfo" aria-live="polite"></div></div>
 <div class="box" id="quiz" aria-live="polite" hidden></div>
 </div></main>
 <script>
@@ -143,9 +152,9 @@ function label(text,x,y){if(quiz)return;const s=Math.max(1/cam.z,13*(c.canvas.wi
 x=Math.max((pad-M.e)/M.a,Math.min(x,(c.canvas.width-pad-M.e)/M.a-w));y=Math.max((pad-M.f)/M.d+22*s,Math.min(y,(c.canvas.height-pad-M.f)/M.d-12*s));
 c.fillStyle='#00564f';c.beginPath();c.rect(x,y-22*s,w,34*s);c.fill();c.fillStyle='#fff';c.fillText(text,x+10*s,y+2*s)}
 
-function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const sp=+$('#spd').value,s=S[cur],f=t/s[1];
+function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const sp=+$('#spd').value,s=dis?D[di]:S[cur],f=t/s[1];
 if(run){t+=dt*sp;clock+=dt*sp;if(t>=s[1]){if(quiz)t=0;else if(cur<8)go(cur+1);else{t=s[1];setRun(false)}}}
-const a=auto&&!hide,z=a?s[2]:1,cx=a?s[3][0]:W/2,cy=a?s[3][1]:H/2,e=1-Math.exp(-dt*3);
+const a=auto&&(!hide||dis),z=a?s[2]:1,cx=a?s[3][0]:W/2,cy=a?s[3][1]:H/2,e=1-Math.exp(-dt*3);
 cam.z+=(z-cam.z)*e;cam.x+=(cx-cam.x)*e;cam.y+=(cy-cam.y)*e;
 const[X,Y]=clamp();
 const n=Math.round(ov.clientWidth*Math.min(devicePixelRatio,2)),m=Math.round(n*.75);
@@ -165,7 +174,7 @@ if(gl&&ready){gl.viewport(0,0,n,m);gl.uniform3f(U.cam,X,Y,cam.z);gl.uniform4f(U.
 const k=n/VW*cam.z;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,n,m);
 if(!gl&&ready)c.drawImage(img,n/2-X*k,m/2-Y*k,W*k,H*k);
 c.setTransform(k,0,0,k,n/2-X*k,m/2-Y*k);
-if(hide){requestAnimationFrame(frame);return}
+if(hide){if(dis)disfx();requestAnimationFrame(frame);return}
 c.beginPath();s[4].forEach(p=>c.lineTo(p[0],p[1]));c.setLineDash([9,9]);c.lineDashOffset=-clock*30;c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3;c.stroke();c.setLineDash([]);
 if(cur===0){flow(P('510,135 480,130 445,112'),'#8fd8ff',4,6);flow(P('555,50 540,90 470,105'),'#8fd8ff',4,6);
 const q=Math.min(1,f/.8),num=3+Math.floor(q*18);
@@ -231,6 +240,41 @@ c.font=`700 ${w*.065}px 'Nunito Sans',sans-serif`;
 const tag=(t,y,col)=>{if(y<top+8||y>h-10)return;c.fillStyle=col;c.fillText(t,w*.8,y,w*.36)};tag('Mengerut',by-g,'#1769ff');tag('Mengendur',by+g*.6,'#1d7a38');
 c.textAlign='start'}
 
+/* ===== Gangguan pencernaan ===== */
+let dis=false,di=0,sehat=false;
+const mk=(n,z,c,o,a,s,g,p,f,k,r)=>[n,1e9,z,c,[[0,0],[1,1]],o,a,s,g,p,f,k,r];
+const D=[
+mk('GERD',2,[680,500],'Kerongkongan','Asam lambung naik kembali ke kerongkongan.','Katup bawah kerongkongan melemah, makan terlalu banyak, langsung berbaring setelah makan, kegemukan, kopi, makanan pedas atau berlemak, merokok.','Dada terasa panas (heartburn), rasa asam di mulut, sering bersendawa, sulit menelan.','Makan porsi kecil, tunggu 2–3 jam sebelum tidur, kurangi pedas, lemak, dan kopi, jaga berat badan, jangan merokok.','Dada panas karena GERD tidak berkaitan dengan jantung, tetapi nyeri dada hebat tetap harus segera diperiksa.','gerd',[690,480,110,50,.9]),
+mk('Maag',2.1,[660,640],'Lambung','Peradangan atau luka pada dinding lambung (gastritis dan tukak lambung).','Bakteri Helicobacter pylori, telat makan, obat pereda nyeri (NSAID) berlebihan, alkohol, stres.','Nyeri atau perih di ulu hati, mual, kembung, cepat kenyang.','Makan teratur, hindari alkohol dan rokok, pakai obat nyeri sesuai anjuran, cuci tangan, kelola stres.','Lendir melindungi lambung dari asamnya sendiri. Bila lapisan itu rusak, asam melukai dindingnya.','maag',[690,620,150,120,0]),
+mk('Batu empedu',2.8,[500,640],'Kantong empedu','Endapan empedu mengeras menjadi batu di kantong empedu.','Kolesterol atau bilirubin yang mengendap. Risikonya naik pada kegemukan, makanan tinggi lemak, dan diet yang menurunkan berat badan terlalu cepat.','Nyeri perut kanan atas yang bisa menjalar ke bahu, mual, terutama setelah makan berlemak.','Pola makan seimbang kaya serat, batasi lemak jenuh, jaga berat badan, hindari diet ekstrem.','Banyak batu empedu tidak menimbulkan gejala dan baru ditemukan secara kebetulan.','batu',[475,635,62,52,0]),
+mk('Hepatitis',2,[520,590],'Hati','Peradangan hati, paling sering akibat virus hepatitis A, B, C, D, atau E.','Hepatitis A dan E menular lewat makanan dan minuman tercemar. Hepatitis B dan C menular lewat darah atau cairan tubuh.','Lelah, mual, urine pekat, kulit dan mata menguning, nyeri perut kanan atas.','Vaksin hepatitis A dan B, cuci tangan, makanan dan air bersih, jangan berbagi jarum, pisau cukur, atau sikat gigi.','Hati dapat memperbaiki dirinya, tetapi peradangan bertahun-tahun bisa menjadi sirosis.','hep',[480,545,150,100,-.3]),
+mk('Intoleransi laktosa',1.7,[640,940],'Usus halus','Tubuh tidak mampu mencerna laktosa, gula pada susu.','Enzim laktase di usus halus kurang. Laktosa tidak terpecah, lalu sampai ke usus besar dan difermentasi bakteri menjadi gas.','Perut kembung, banyak kentut, mulas, kadang diare setelah minum susu.','Pilih susu bebas laktosa atau yoghurt, kurangi porsi susu, gunakan tablet laktase atas saran dokter.','Ini berbeda dari alergi susu, yang melibatkan sistem kekebalan tubuh.','lak',[640,950,190,150,0]),
+mk('Diare',1.4,[620,900],'Usus besar','Buang air besar cair tiga kali atau lebih dalam sehari.','Virus, bakteri (misalnya E. coli, Salmonella), atau parasit dari makanan dan air tercemar. Isi usus bergerak terlalu cepat sehingga air tidak sempat diserap.','Tinja cair, mulas, haus, mulut kering, urine sedikit, lemas.','Cuci tangan pakai sabun, minum air matang, makanan bersih dan matang. Saat sakit, minum banyak cairan dan oralit.','Bahaya utama diare adalah dehidrasi, terutama pada anak kecil dan lansia.','dia',[630,920,270,230,0]),
+mk('Sembelit',1.4,[620,900],'Usus besar','Buang air besar jarang (kurang dari 3 kali seminggu), keras, dan sulit.','Kurang serat, kurang minum, kurang gerak, sering menahan BAB, obat tertentu. Usus besar menyerap terlalu banyak air dari sisa makanan.','Tinja keras dan kering, harus mengejan, perut terasa penuh.','Makan sayur, buah, dan biji-bijian utuh, minum cukup air, rutin bergerak, jangan menahan BAB.','Aktivitas fisik membantu gerak peristaltik usus tetap lancar.','sem',[630,920,270,230,0]),
+mk('Usus buntu',3,[470,1050],'Usus buntu','Apendisitis: peradangan apendiks, kantong kecil di pangkal usus besar.','Lubang apendiks tersumbat (tinja keras atau jaringan membengkak), lalu bakteri berkembang biak.','Nyeri mulai di sekitar pusar lalu pindah ke perut kanan bawah, mual, demam, nafsu makan hilang.','Belum ada cara pasti mencegahnya. Makanan berserat bisa membantu. Jangan minum pencahar saat perut sakit hebat.','Bila pecah, infeksi menyebar ke rongga perut. Ini keadaan darurat yang biasanya ditangani dengan operasi.','bun',[420,1060,55,65,0]),
+mk('Wasir',2.4,[650,1190],'Rektum dan anus','Hemoroid: pembuluh darah di dubur membengkak.','Mengejan terlalu keras (sembelit), duduk lama di toilet, kehamilan, kegemukan.','Darah merah segar saat BAB, gatal, benjolan, nyeri.','Perbanyak serat dan air, jangan mengejan atau duduk lama di toilet.','BAB berdarah tidak selalu wasir, jadi tetap perlu diperiksa dokter.','was',[635,1235,62,58,0])];
+const LI=S[6][4],SI=S[5][4];
+function virus(x,y,r){dot(x,y,r,'#7ed321','#fff');c.strokeStyle='#3f7a0c';c.lineWidth=2;for(let j=0;j<8;j++){const a=j*.785;c.beginPath();c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.lineTo(x+Math.cos(a)*(r+6),y+Math.sin(a)*(r+6));c.stroke()}}
+function ring(g,col){const p=.5+.5*Math.sin(clock*4);c.beginPath();c.ellipse(g[0],g[1],g[2],g[3],g[4],0,7);c.strokeStyle=col;c.globalAlpha=.6+.4*p;c.lineWidth=6;c.setLineDash([14,10]);c.lineDashOffset=-clock*40;c.stroke();c.setLineDash([]);c.globalAlpha=1}
+function disfx(){const d=D[di],g=d[12],k=d[11],p=.5+.5*Math.sin(clock*5),lx=g[0]-g[2]*.6,ly=g[1]+g[3]+34;
+if(sehat){ring(g,'#2ee6a6');label('Organ sehat: '+d[5],lx,ly);return}
+ring(g,'#ff3b30');
+if(k==='gerd'){flow(P('735,540 690,505 655,455 640,400'),'#ff5a36',7,9);dot(735,540,14+6*p,'rgba(255,60,40,.55)','#ff3b30');label('Katup bocor, asam naik',lx,ly)}
+else if(k==='maag'){for(let i=0;i<7;i++){const a=i*2.4;dot(690+Math.cos(a)*(40+i*9),620+Math.sin(a)*(25+i*9),6+6*p*(i%2?1:.6),'rgba(220,30,30,.75)','#ff6b5a')}
+for(let i=0;i<10;i++){const a=i*2.4+clock*1.5;dot(690+Math.cos(a)*(60+i*3),620+Math.sin(a)*(40+i*2),4,'#ffcf33','#fff')}label('Dinding lambung meradang',lx,ly)}
+else if(k==='batu'){for(let i=0;i<5;i++){c.beginPath();c.arc(472+Math.cos(i*1.9)*22+Math.sin(clock*2+i)*2,640+Math.sin(i*1.9)*16,8+i%2*3,0,7);c.fillStyle=['#d9b25a','#b98a2e'][i%2];c.strokeStyle='#fff';c.lineWidth=2;c.fill();c.stroke()}label('Batu menyumbat saluran empedu',lx,ly)}
+else if(k==='hep'){c.beginPath();c.ellipse(480,545,140,95,-.3,0,7);c.fillStyle=`rgba(240,200,0,${.14+.14*p})`;c.fill();for(let i=0;i<9;i++){const a=i*2.4+clock*.8;virus(480+Math.cos(a)*(60+i*7),545+Math.sin(a)*(35+i*5),9)}label('Virus menyerang sel hati',lx,ly)}
+else if(k==='lak'){flow(SI,'#9ad7ff',6,10);for(let i=0;i<8;i++){const u=(clock*.4+i/8)%1;c.beginPath();c.arc(560+(i*97)%170+Math.sin(clock*3+i)*8,1040-u*170,9+i%3*3,0,7);c.fillStyle='rgba(255,255,255,.4)';c.strokeStyle='#fff';c.lineWidth=2;c.fill();c.stroke()}label('Laktosa tak terurai, jadi gas',lx,ly)}
+else if(k==='dia'){flow(LI,'#45bfff',6,26,clock*1.2);label('Air tak sempat diserap: tinja cair',lx,ly)}
+else if(k==='sem'){for(let i=0;i<15;i++){const[x,y]=at(LI,.5+i*.032);dot(x+Math.sin(clock*2+i)*2,y,10,i%2?'#4a2a10':'#5e3818','#fff')}label('Tinja keras, gerak seret',lx,ly)}
+else if(k==='bun'){c.lineCap='round';c.beginPath();c.moveTo(432,1022);c.bezierCurveTo(415,1050,440,1075,410,1100);c.strokeStyle='#fff';c.lineWidth=24+4*p;c.stroke();c.strokeStyle=`rgb(${200+40*p|0},50,60)`;c.lineWidth=17+4*p;c.stroke();c.lineCap='butt';dot(410,1100,13+4*p,'#ff9a9a','#ff3b30');label('Usus buntu meradang',lx,ly)}
+else if(k==='was'){for(const[x,y]of[[618,1232],[652,1238],[634,1254]])dot(x,y,11+4*p,'#8e2a5a','#fff');const u=(clock*.8)%1;dot(640,1262+u*50,5,'#d0121b','#fff');label('Pembuluh darah membengkak',lx,ly)}}
+function pickD(i){di=i;t=0;sehat=false;$('#dsw').setAttribute('aria-pressed',false);const d=D[i];
+$('#dinfo').innerHTML=`<h2>${i+1}. ${d[0]}</h2><p><b>Organ:</b> ${d[5]}. ${d[6]}</p><p><span class="chip r">Penyebab</span>${d[7]}</p><p><span class="chip o">Gejala</span>${d[8]}</p><p><span class="chip g">Pencegahan</span>${d[9]}</p><p><span class="chip b">Tahukah kamu?</span>${d[10]}</p><p class="warn">Segera ke dokter bila ada nyeri perut hebat, muntah atau BAB berdarah, demam tinggi, atau gejala tak membaik.</p>`;
+$('#dinfo').scrollTop=0;[...$('#dsel').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[0];b.onclick=()=>pickD(i);$('#dsel').appendChild(b)});
+$('#dsw').onclick=e=>{sehat=!sehat;e.target.setAttribute('aria-pressed',sehat);e.target.textContent=sehat?'Kembali ke kondisi gangguan':'Bandingkan dengan organ sehat'};
+
 function go(i){cur=i;t=0;const s=S[i];$('#info').innerHTML=`<h2>${i+1}. ${s[0]}</h2><p><b>Lama proses di tubuh:</b> ${s[5]}</p><p>${s[6]}</p><ol>${s[7].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Hasil:</b> ${s[8]}</p>`;$('#info').scrollTop=0;[...$('#steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
 function setRun(v){run=v;$('#play').textContent=v?'Jeda':'Putar'}
 S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+s[0];b.onclick=()=>{go(i);setRun(true)};$('#steps').appendChild(b)});
@@ -260,12 +304,14 @@ const hint=btn('Minta petunjuk',()=>{msg.textContent='Petunjuk: '+r[1];tries=Mat
 answer=name=>{if(done)return;if(name!==r[2]){tries++;msg.textContent=name+' belum tepat. Coba lagi!';if(map[name]){map[name].className='no';map[name].disabled=true}return}
 done=true;const p=tries?5:10;score+=p;hint.hidden=true;if(map[name])map[name].className='ok';msg.textContent=`Benar! +${p}. ${r[5]}`;hide=false;go(r[4]);setRun(true);btn(qi+1<R.length?'Teka-teki berikutnya':'Lihat skor',()=>{qi++;ask()});Q.scrollTop=Q.scrollHeight}}
 function start(){order=R.map((_,i)=>i).sort(()=>Math.random()-.5);qi=0;score=0;ask()}
-function tab(q){quiz=q;$('#proses').hidden=q;Q.hidden=!q;$('#tp').setAttribute('aria-pressed',!q);$('#tl').setAttribute('aria-pressed',q);if(q)start();else{hide=false;go(0);setRun(true)}}
-$('#tp').onclick=()=>tab(false);$('#tl').onclick=()=>tab(true);
-ov.onclick=e=>{const b=ov.getBoundingClientRect(),[X,Y]=clamp(),x=X+((e.clientX-b.left)/b.width-.5)*VW/cam.z,y=Y+((e.clientY-b.top)/b.height-.5)*H/cam.z;const z=Z.find(z=>((x-z[2])/z[4])**2+((y-z[3])/z[5])**2<1);if(!z)return;if(quiz)answer&&answer(z[0]);else{go(z[1]);setRun(true)}};
+function tab(m){quiz=m===2;dis=m===1;$('#proses').hidden=m!==0;$('#dis').hidden=!dis;Q.hidden=!quiz;
+[['#tp',0],['#tg',1],['#tl',2]].forEach(([s,i])=>$(s).setAttribute('aria-pressed',m===i));
+if(quiz)start();else if(dis){hide=true;cur=0;setRun(true);pickD(di)}else{hide=false;go(0);setRun(true)}}
+$('#tp').onclick=()=>tab(0);$('#tg').onclick=()=>tab(1);$('#tl').onclick=()=>tab(2);
+ov.onclick=e=>{const b=ov.getBoundingClientRect(),[X,Y]=clamp(),x=X+((e.clientX-b.left)/b.width-.5)*VW/cam.z,y=Y+((e.clientY-b.top)/b.height-.5)*H/cam.z;const z=Z.find(z=>((x-z[2])/z[4])**2+((y-z[3])/z[5])**2<1);if(!z)return;if(dis){const j=D.findIndex(d=>d[5]===z[0]);if(j>=0)pickD(j);return}if(quiz)answer&&answer(z[0]);else{go(z[1]);setRun(true)}};
 /* kecilkan huruf bila perlu agar isi kotak tidak terpotong */
-function fit(){for(const b of[$('#info'),Q]){b.style.fontSize='';let z=1;while(b.clientHeight&&b.scrollHeight>b.clientHeight+1&&z>.68){z-=.04;b.style.fontSize=z+'em'}}}
-const mo=new MutationObserver(fit);for(const b of[$('#info'),Q])mo.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+function fit(){for(const b of[$('#info'),Q,$('#dinfo')]){b.style.fontSize='';let z=1;while(b.clientHeight&&b.scrollHeight>b.clientHeight+1&&z>.68){z-=.04;b.style.fontSize=z+'em'}}}
+const mo=new MutationObserver(fit);for(const b of[$('#info'),Q,$('#dinfo')])mo.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
 go(0);setRun(run);requestAnimationFrame(frame);
 </script></body></html>
